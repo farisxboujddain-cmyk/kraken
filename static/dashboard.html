@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kraken Cyber Defense Platform</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --panel: #111827;
+      --border: #1f2937;
+      --accent: #06b6d4;
+      --accent2: #8b5cf6;
+      --critical: #ef4444;
+      --high: #f97316;
+      --medium: #eab308;
+      --low: #22d3ee;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c4a6e 100%);
+      padding: 2rem;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 2rem;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p { color: var(--muted); margin-top: 0.5rem; }
+    .arabic { direction: rtl; font-size: 0.95rem; color: var(--accent); margin-top: 0.25rem; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    .stage {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      position: relative;
+    }
+    .stage::after {
+      content: '→';
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-size: 1.2rem;
+    }
+    .stage:last-child::after { display: none; }
+    .stage h3 { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+    .stage p { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .scan-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .scan-panel h2 { margin-bottom: 1rem; font-size: 1.1rem; }
+    .form-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; }
+    .form-group { flex: 1; min-width: 200px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
+    input, select {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    button {
+      padding: 0.6rem 1.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-card .num { font-size: 2rem; font-weight: 700; }
+    .stat-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+    .critical .num { color: var(--critical); }
+    .high .num { color: var(--high); }
+    .medium .num { color: var(--medium); }
+    .low .num { color: var(--low); }
+    .findings { margin-top: 1rem; }
+    .finding {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--high);
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .finding.critical { border-left-color: var(--critical); }
+    .finding.high { border-left-color: var(--high); }
+    .finding.medium { border-left-color: var(--medium); }
+    .finding.low { border-left-color: var(--low); }
+    .finding-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge.critical { background: var(--critical); }
+    .badge.high { background: var(--high); }
+    .badge.medium { background: var(--medium); color: #000; }
+    .badge.low { background: var(--low); color: #000; }
+    .engine-tag {
+      font-size: 0.7rem;
+      background: var(--border);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+    .code-line {
+      font-family: 'Consolas', monospace;
+      font-size: 0.85rem;
+      background: #000;
+      padding: 0.5rem;
+      border-radius: 4px;
+      margin: 0.5rem 0;
+      overflow-x: auto;
+    }
+    .fix { color: #4ade80; font-size: 0.85rem; }
+    .recommendations {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    .recommendations li { margin: 0.5rem 0 0 1.2rem; color: var(--muted); font-size: 0.9rem; }
+    .languages {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+    .lang-badge {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+    #status { text-align: center; padding: 2rem; color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🐙 Kraken Cyber Defense Platform</h1>
+    <p>Multi-Language Vulnerability & Code Analysis Engineering Map</p>
+    <p class="arabic">منصة Kraken للدفاع السيبراني — مركز تحليل الأكواد</p>
+    <div class="languages">
+      <span class="lang-badge">Python</span>
+      <span class="lang-badge">Java</span>
+      <span class="lang-badge">C++</span>
+      <span class="lang-badge">JavaScript</span>
+      <span class="lang-badge">PHP</span>
+      <span class="lang-badge">Go</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="pipeline">
+      <div class="stage"><h3>Ingestion</h3><p>Repos · Docker · Binaries</p></div>
+      <div class="stage"><h3>Pre-processing</h3><p>Parse · Classify</p></div>
+      <div class="stage"><h3>Core Engine</h3><p>SAST · SCA · API · ML</p></div>
+      <div class="stage"><h3>Triage</h3><p>Score · CVE Map</p></div>
+      <div class="stage"><h3>Remediation</h3><p>Fix · Patch</p></div>
+      <div class="stage"><h3>Integration</h3><p>CI/CD · SIEM · SOAR</p></div>
+      <div class="stage"><h3>Reporting</h3><p>Dashboard · SARIF</p></div>
+    </div>
+
+    <div class="scan-panel">
+      <h2>🔍 Security Scan / فحص أمني</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Target Path</label>
+          <input type="text" id="target" value="/home/fares/kraken-cyber-defense/tests" placeholder="/path/to/project">
+        </div>
+        <div class="form-group" style="max-width: 180px;">
+          <label>Source Type</label>
+          <select id="sourceType">
+            <option value="source_code">Source Code</option>
+            <option value="docker">Docker</option>
+            <option value="binary">Binary</option>
+          </select>
+        </div>
+        <button id="scanBtn" onclick="runScan()">🐙 Run Kraken Scan</button>
+      </div>
+    </div>
+
+    <div id="results" class="hidden">
+      <div class="stats" id="stats"></div>
+      <div class="findings" id="findings"></div>
+      <div class="recommendations" id="recommendations"></div>
+    </div>
+
+    <div id="status">
+      <p>Enter a path and click <strong>Run Kraken Scan</strong> to analyze code for vulnerabilities.</p>
+    </div>
+  </div>
+
+  <script>
+    async function runScan() {
+      const target = document.getElementById('target').value;
+      const sourceType = document.getElementById('sourceType').value;
+      const btn = document.getElementById('scanBtn');
+      const status = document.getElementById('status');
+      const results = document.getElementById('results');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Scanning...';
+      status.classList.remove('hidden');
+      status.innerHTML = '<p>⏳ Kraken is analyzing your code...</p>';
+      results.classList.add('hidden');
+
+      try {
+        const resp = await fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target, source_type: sourceType })
+        });
+
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.detail || 'Scan failed');
+        }
+
+        const data = await resp.json();
+        renderResults(data);
+        status.classList.add('hidden');
+        results.classList.remove('hidden');
+      } catch (e) {
+        status.innerHTML = `<p style="color: var(--critical)">❌ ${e.message}</p>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🐙 Run Kraken Scan';
+      }
+    }
+
+    function renderResults(data) {
+      const statsEl = document.getElementById('stats');
+      const findingsEl = document.getElementById('findings');
+      const recsEl = document.getElementById('recommendations');
+
+      const stats = data.stats || {};
+      const total = (data.findings || []).length;
+
+      statsEl.innerHTML = `
+        <div class="stat-card"><div class="num">${total}</div><div class="label">Total</div></div>
+        <div class="stat-card critical"><div class="num">${stats.CRITICAL || 0}</div><div class="label">Critical</div></div>
+        <div class="stat-card high"><div class="num">${stats.HIGH || 0}</div><div class="label">High</div></div>
+        <div class="stat-card medium"><div class="num">${stats.MEDIUM || 0}</div><div class="label">Medium</div></div>
+        <div class="stat-card low"><div class="num">${stats.LOW || 0}</div><div class="label">Low</div></div>
+      `;
+
+      if (!data.findings || data.findings.length === 0) {
+        findingsEl.innerHTML = '<p style="color: #4ade80; text-align:center; padding:2rem;">✅ No vulnerabilities found!</p>';
+      } else {
+        findingsEl.innerHTML = data.findings.map(f => `
+          <div class="finding ${f.severity.toLowerCase()}">
+            <div class="finding-header">
+              <strong>[${f.rule_id}] ${f.name}</strong>
+              <div>
+                <span class="badge ${f.severity.toLowerCase()}">${f.severity}</span>
+                <span class="engine-tag">${f.engine}</span>
+              </div>
+            </div>
+            <p style="color:var(--muted);font-size:0.85rem;margin:0.3rem 0">${f.file}:${f.line}</p>
+            <div class="code-line">${escapeHtml(f.code)}</div>
+            <p style="font-size:0.85rem;margin:0.3rem 0">⚠ ${f.message}</p>
+            <p class="fix">✅ ${f.example_fix}</p>
+            ${f.cve_refs && f.cve_refs.length ? `<p style="font-size:0.8rem;color:var(--accent);margin-top:0.3rem">CVE: ${f.cve_refs.join(', ')}</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      const recs = data.recommendations || [];
+      recsEl.innerHTML = `<h3>📋 Recommendations</h3><ul>${recs.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`;
+
+      const cicd = data.integrations?.cicd;
+      if (cicd) {
+        recsEl.innerHTML += `<p style="margin-top:1rem;font-size:0.9rem">🔗 CI/CD: <strong style="color:${cicd.status === 'fail' ? 'var(--critical)' : '#4ade80'}">${cicd.status.toUpperCase()}</strong> — ${cicd.summary}</p>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>

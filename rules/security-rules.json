@@ -1,0 +1,225 @@
+{
+  "version": "1.0.0",
+  "rules": {
+    "python": [
+      {
+        "id": "PY001",
+        "severity": "CRITICAL",
+        "name": "SQL Injection",
+        "pattern": "execute\\(['\"].*%s.*['\"]|execute\\(f['\"].*\\{",
+        "message": "SQL Injection detected — use parameterized queries",
+        "example_fix": "cursor.execute('SELECT * FROM users WHERE id = %s', (user_id,))"
+      },
+      {
+        "id": "PY002",
+        "severity": "CRITICAL",
+        "name": "Hardcoded Password",
+        "pattern": "password\\s*=\\s*['\"][^'\"]{3,}['\"]|passwd\\s*=\\s*['\"][^'\"]{3,}['\"]|secret\\s*=\\s*['\"][^'\"]{3,}['\"]",
+        "message": "Hardcoded secret in source code — use environment variables",
+        "example_fix": "password = os.environ.get('DB_PASSWORD')"
+      },
+      {
+        "id": "PY003",
+        "severity": "HIGH",
+        "name": "Pickle Deserialization",
+        "pattern": "pickle\\.loads|pickle\\.load",
+        "message": "Unsafe pickle deserialization from untrusted sources",
+        "example_fix": "import json; data = json.loads(raw_data)"
+      },
+      {
+        "id": "PY004",
+        "severity": "HIGH",
+        "name": "Command Injection",
+        "pattern": "os\\.system\\(|subprocess\\.call\\(.*shell=True|eval\\(|exec\\(",
+        "message": "Potential command injection — avoid shell=True",
+        "example_fix": "subprocess.run(['ls', '-la'], shell=False)"
+      },
+      {
+        "id": "PY005",
+        "severity": "MEDIUM",
+        "name": "Weak Hashing",
+        "pattern": "hashlib\\.md5|hashlib\\.sha1",
+        "message": "MD5/SHA1 are weak for passwords — use bcrypt or argon2",
+        "example_fix": "import bcrypt; hashed = bcrypt.hashpw(password, bcrypt.gensalt())"
+      },
+      {
+        "id": "PY006",
+        "severity": "MEDIUM",
+        "name": "Insecure Random",
+        "pattern": "import random|random\\.randint|random\\.choice",
+        "message": "random module is not cryptographically secure",
+        "example_fix": "import secrets; token = secrets.token_hex(32)"
+      },
+      {
+        "id": "PY007",
+        "severity": "HIGH",
+        "name": "Path Traversal",
+        "pattern": "open\\(.*\\+|open\\(.*format|open\\(.*%",
+        "message": "Potential path traversal — validate paths before opening",
+        "example_fix": "safe_path = os.path.abspath(os.path.join(base_dir, user_input))"
+      }
+    ],
+    "javascript": [
+      {
+        "id": "JS001",
+        "severity": "CRITICAL",
+        "name": "XSS via innerHTML",
+        "pattern": "innerHTML\\s*=|document\\.write\\(|insertAdjacentHTML",
+        "message": "Potential XSS — use textContent or DOMPurify",
+        "example_fix": "element.textContent = userInput;"
+      },
+      {
+        "id": "JS002",
+        "severity": "CRITICAL",
+        "name": "eval() Usage",
+        "pattern": "eval\\(|new Function\\(",
+        "message": "eval() is dangerous — avoid entirely",
+        "example_fix": "Use JSON.parse() for data parsing"
+      },
+      {
+        "id": "JS003",
+        "severity": "HIGH",
+        "name": "Hardcoded API Key",
+        "pattern": "api_key\\s*=\\s*['\"][a-zA-Z0-9]{10,}['\"]|apiKey\\s*:\\s*['\"][a-zA-Z0-9]{10,}['\"]|secret\\s*:\\s*['\"][^'\"]{8,}['\"]",
+        "message": "API key hardcoded — use .env",
+        "example_fix": "const apiKey = process.env.API_KEY;"
+      },
+      {
+        "id": "JS004",
+        "severity": "HIGH",
+        "name": "SQL Injection (Node.js)",
+        "pattern": "query\\(['\"].*\\+|query\\(`.*\\$\\{",
+        "message": "SQL injection — use prepared statements",
+        "example_fix": "db.query('SELECT * FROM users WHERE id = ?', [userId])"
+      },
+      {
+        "id": "JS005",
+        "severity": "MEDIUM",
+        "name": "Insecure JWT",
+        "pattern": "algorithm.*none|alg.*none|verify.*false",
+        "message": "JWT verification disabled or weak algorithm",
+        "example_fix": "jwt.verify(token, secret, { algorithms: ['HS256'] })"
+      },
+      {
+        "id": "JS006",
+        "severity": "MEDIUM",
+        "name": "Prototype Pollution",
+        "pattern": "__proto__|constructor\\[|\\[.prototype.\\]",
+        "message": "Potential prototype pollution",
+        "example_fix": "Use Object.create(null) or validate inputs"
+      }
+    ],
+    "php": [
+      {
+        "id": "PHP001",
+        "severity": "CRITICAL",
+        "name": "SQL Injection",
+        "pattern": "mysql_query.*\\$_|mysqli_query.*\\$_GET|mysqli_query.*\\$_POST",
+        "message": "SQL injection — use PDO prepared statements",
+        "example_fix": "$stmt = $pdo->prepare('SELECT * FROM users WHERE id = ?'); $stmt->execute([$id]);"
+      },
+      {
+        "id": "PHP002",
+        "severity": "CRITICAL",
+        "name": "Remote File Inclusion",
+        "pattern": "include\\(\\$_|require\\(\\$_|include_once\\(\\$_",
+        "message": "Remote file inclusion — never use user input in include",
+        "example_fix": "Validate and whitelist file paths before inclusion"
+      },
+      {
+        "id": "PHP003",
+        "severity": "HIGH",
+        "name": "XSS",
+        "pattern": "echo\\s+\\$_GET|echo\\s+\\$_POST|print\\s+\\$_REQUEST",
+        "message": "Potential XSS — use htmlspecialchars",
+        "example_fix": "echo htmlspecialchars($_GET['input'], ENT_QUOTES, 'UTF-8');"
+      }
+    ],
+    "java": [
+      {
+        "id": "JAVA001",
+        "severity": "CRITICAL",
+        "name": "SQL Injection",
+        "pattern": "Statement.*execute.*\\+|createStatement.*\\+",
+        "message": "SQL injection — use PreparedStatement",
+        "example_fix": "PreparedStatement stmt = conn.prepareStatement('SELECT * FROM users WHERE id = ?');"
+      },
+      {
+        "id": "JAVA002",
+        "severity": "HIGH",
+        "name": "Insecure Deserialization",
+        "pattern": "ObjectInputStream|readObject\\(\\)",
+        "message": "Insecure deserialization — verify source",
+        "example_fix": "Use JSON/XML instead of Java serialization"
+      }
+    ],
+    "go": [
+      {
+        "id": "GO001",
+        "severity": "CRITICAL",
+        "name": "SQL Injection",
+        "pattern": "fmt\\.Sprintf.*SELECT|Query\\(.*\\+|Exec\\(.*\\+",
+        "message": "SQL injection in Go — use parameterized queries",
+        "example_fix": "db.Query('SELECT * FROM users WHERE id = $1', userID)"
+      },
+      {
+        "id": "GO002",
+        "severity": "HIGH",
+        "name": "Command Injection",
+        "pattern": "exec\\.Command\\(.*\\+|os\\.Exec\\(|syscall\\.Exec",
+        "message": "Potential command injection — validate inputs",
+        "example_fix": "exec.Command('ls', '-la') // never concatenate user input"
+      },
+      {
+        "id": "GO003",
+        "severity": "HIGH",
+        "name": "Insecure TLS",
+        "pattern": "InsecureSkipVerify\\s*:\\s*true|tls\\.Config\\{[^}]*InsecureSkipVerify",
+        "message": "TLS certificate verification disabled",
+        "example_fix": "Set InsecureSkipVerify: false in tls.Config"
+      },
+      {
+        "id": "GO004",
+        "severity": "MEDIUM",
+        "name": "Weak Random",
+        "pattern": "math/rand|rand\\.Int|rand\\.Seed\\(time",
+        "message": "math/rand is not cryptographically secure",
+        "example_fix": "Use crypto/rand for security-sensitive operations"
+      }
+    ],
+    "cpp": [
+      {
+        "id": "CPP001",
+        "severity": "CRITICAL",
+        "name": "Buffer Overflow",
+        "pattern": "strcpy\\(|strcat\\(|sprintf\\(|gets\\(",
+        "message": "Unsafe C function — potential buffer overflow",
+        "example_fix": "Use strncpy, strncat, snprintf instead"
+      },
+      {
+        "id": "CPP002",
+        "severity": "HIGH",
+        "name": "Format String",
+        "pattern": "printf\\(\\s*\\w+\\s*\\)|fprintf\\(\\s*\\w+,\\s*\\w+\\s*\\)",
+        "message": "Potential format string vulnerability",
+        "example_fix": "printf(\"%s\", user_input) // always use format specifiers"
+      },
+      {
+        "id": "CPP003",
+        "severity": "HIGH",
+        "name": "Memory Leak",
+        "pattern": "new\\s+\\w+[^;]*;(?![\\s\\S]*delete)",
+        "message": "Dynamic allocation without visible deallocation",
+        "example_fix": "Use smart pointers (std::unique_ptr, std::shared_ptr)"
+      },
+      {
+        "id": "CPP004",
+        "severity": "MEDIUM",
+        "name": "Use After Free",
+        "pattern": "free\\(.*\\)|delete\\s+",
+        "message": "Manual memory management — verify no use-after-free",
+        "example_fix": "Prefer RAII and smart pointers over raw free/delete"
+      }
+    ]
+  }
+}

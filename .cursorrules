@@ -1,0 +1,44 @@
+# Kraken Cyber Defense Platform — Cursor Rules
+
+When writing or modifying code, scan for these vulnerabilities by language:
+
+## Python
+- SQL Injection: `execute(f"...")` or string formatting in queries
+- Hardcoded secrets: `password = "..."`, `secret = "..."`
+- Pickle from untrusted sources
+- `eval()`, `exec()`, `os.system()`, `shell=True`
+- Weak hashing: MD5/SHA1 for passwords
+
+## JavaScript / TypeScript
+- `innerHTML =` with user data
+- `eval()` or `new Function()`
+- Hardcoded API keys
+- SQL injection in Node.js queries
+
+## PHP
+- `mysql_query` with `$_GET`/`$_POST`
+- `include($_GET[...])` — remote file inclusion
+- Unescaped output — XSS
+
+## Java
+- String concatenation in SQL statements
+- `ObjectInputStream.readObject()`
+
+## Go
+- SQL string concatenation in Query/Exec
+- `InsecureSkipVerify: true`
+- `math/rand` for security tokens
+
+## C/C++
+- `strcpy`, `strcat`, `sprintf`, `gets`
+- Format string bugs in printf
+
+## On finding a vulnerability:
+1. Warn the user immediately
+2. Explain the risk briefly
+3. Provide the secure fix example
+
+## Manual scan:
+```bash
+python -m kraken.cli scan <path>
+```
